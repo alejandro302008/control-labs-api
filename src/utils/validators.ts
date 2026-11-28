@@ -37,6 +37,14 @@ export function requirePositiveInt(value: unknown, field: string): number {
   return value;
 }
 
+/** Valida que un campo sea un número válido. */
+export function requireNumber(value: unknown, field: string): number {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    throw AppError.badRequest(`El campo "${field}" es obligatorio y debe ser un número.`);
+  }
+  return value;
+}
+
 export function requireEnum<T extends string>(value: unknown, field: string, options: readonly T[]): T {
   if (typeof value !== 'string' || !(options as readonly string[]).includes(value)) {
     throw AppError.badRequest(`El campo "${field}" debe ser uno de: ${options.join(', ')}.`);

@@ -4,3 +4,4 @@ export interface ICreateLoanDTO {
   nombreGuardaEntrega: string;
   instructorRecibe: string;
 }
+

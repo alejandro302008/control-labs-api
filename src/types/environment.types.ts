@@ -7,10 +7,14 @@ export type OperationalStatus = (typeof OPERATIONAL_STATUSES)[number];
 export interface Environment {
   id: string;
   nombre: string;
-  tipo: EnvironmentType;
-  capacidad: number;
   ubicacion: string;
-  estado: OperationalStatus;
+  capacidad: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ICreateEnvironmentDTO {
+  nombre: string;
+  ubicacion: string;
+  capacidad: number;
 }

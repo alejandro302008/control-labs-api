@@ -1,21 +1,26 @@
 import { Request, Response, NextFunction } from 'express';
-import { ICreateLoanDTO } from '../dtos/loan.dto';
+import { ICreateUserDTO } from '../dtos/user.dto';
+import { USER_ROLES, ACCOUNT_STATUSES } from '../types/user.types';
 
-const isCreateUserDTO = (value: unknown): value is ICreateLoanDTO => {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const isCreateUserDTO = (value: unknown): value is ICreateUserDTO => {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
         return false;
     }
 
-    const loan = value as Record<string, unknown>;
+    const user = value as Record<string, unknown>;
+
     return (
-        typeof loan.aula === 'string' && loan.aula.trim() !== '' &&
-        typeof loan.numeroPC === 'number' && Number.isInteger(loan.numeroPC) &&
-        typeof loan.nombreGuardaEntrega === 'string' && loan.nombreGuardaEntrega.trim() !== '' &&
-        typeof loan.instructorRecibe === 'string' && loan.instructorRecibe.trim() !== ''
+        typeof user.nombre === 'string' && user.nombre.trim() !== '' &&
+        typeof user.email === 'string' && EMAIL_REGEX.test(user.email) &&
+        typeof user.password === 'string' && user.password.length >= 8 &&
+        typeof user.rol === 'string' && (USER_ROLES as readonly string[]).includes(user.rol) &&
+        (user.estado === undefined || (typeof user.estado === 'string' && (ACCOUNT_STATUSES as readonly string[]).includes(user.estado)))
     );
 };
 
-export const validateLoanPayload = (
+export const validateUserPayload = (
     req: Request,
     res: Response,
     next: NextFunction
@@ -24,7 +29,7 @@ export const validateLoanPayload = (
     if (!isCreateUserDTO(body)) {
         res.status(400).json({
             success: false,
-            error: 'Datos del préstamo inválidos.'
+            error: 'Datos del usuario inválidos o incompletos.'
         });
         return;
     }

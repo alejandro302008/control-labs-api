@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto';
+import { Environment } from '../types/environment.types';
 import { AppError } from '../utils/app-error';
-import { Body, pickAllowed, requireEnum, requirePositiveInt, requireString } from '../utils/validators';
-import { ENVIRONMENT_TYPES, Environment, OPERATIONAL_STATUSES } from '../types/environment.types';
+import { Body, requireNumber, requireString, pickAllowed } from '../utils/validators';
 
 const environments = new Map<string, Environment>();
+
+function findOrFail(id: string): Environment {
+  const env = environments.get(id);
+  if (!env) throw AppError.notFound(`No existe un ambiente con id ${id}.`);
+  return env;
+}
 
 export class EnvironmentsService {
   static getAll(): Environment[] {
@@ -11,47 +17,38 @@ export class EnvironmentsService {
   }
 
   static getById(id: string): Environment {
-    const env = environments.get(id);
-    if (!env) throw AppError.notFound(`No existe un ambiente con id ${id}.`);
-    return env;
-  }
-
-  static exists(id: string): boolean {
-    return environments.has(id);
+    return findOrFail(id);
   }
 
   static create(body: Body): Environment {
     const nombre = requireString(body.nombre, 'nombre');
     const ubicacion = requireString(body.ubicacion, 'ubicacion');
-    const capacidad = requirePositiveInt(body.capacidad, 'capacidad');
-    const tipo = body.tipo === undefined ? 'laboratorio' : requireEnum(body.tipo, 'tipo', ENVIRONMENT_TYPES);
+    // Usamos requireNumber para validar la capacidad numérica
+    const capacidad = requireNumber(body.capacidad, 'capacidad');
 
     const now = new Date().toISOString();
-    const env: Environment = {
+    const environment: Environment = {
       id: randomUUID(),
       nombre,
-      tipo,
-      capacidad,
       ubicacion,
-      estado: 'operativo',
+      capacidad, // Asignamos la capacidad correcta recibida
       createdAt: now,
       updatedAt: now
     };
-    environments.set(env.id, env);
-    return env;
+
+    environments.set(environment.id, environment);
+    return environment;
   }
 
-  /** PATCH: capacidad, estado operativo, ubicación o nombre. */
   static update(id: string, body: Body): Environment {
-    const env = EnvironmentsService.getById(id);
-    pickAllowed(body, ['nombre', 'capacidad', 'ubicacion', 'estado']);
+    const environment = findOrFail(id);
+    pickAllowed(body, ['nombre', 'ubicacion', 'capacidad']);
 
-    if (body.nombre !== undefined) env.nombre = requireString(body.nombre, 'nombre');
-    if (body.capacidad !== undefined) env.capacidad = requirePositiveInt(body.capacidad, 'capacidad');
-    if (body.ubicacion !== undefined) env.ubicacion = requireString(body.ubicacion, 'ubicacion');
-    if (body.estado !== undefined) env.estado = requireEnum(body.estado, 'estado', OPERATIONAL_STATUSES);
+    if (body.nombre !== undefined) environment.nombre = requireString(body.nombre, 'nombre');
+    if (body.ubicacion !== undefined) environment.ubicacion = requireString(body.ubicacion, 'ubicacion');
+    if (body.capacidad !== undefined) environment.capacidad = requireNumber(body.capacidad, 'capacidad');
 
-    env.updatedAt = new Date().toISOString();
-    return env;
+    environment.updatedAt = new Date().toISOString();
+    return environment;
   }
 }

@@ -4,10 +4,9 @@ export type EquipmentStatus = (typeof EQUIPMENT_STATUSES)[number];
 export interface Equipment {
   id: string;
   nombre: string;
-  codigo: string;
-  tipo: string;
+  serial: string;
   ambienteId: string;
-  estado: EquipmentStatus;
+  estado: 'disponible' | 'en_uso' | 'mantenimiento';
   createdAt: string;
   updatedAt: string;
 }

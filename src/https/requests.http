@@ -1,0 +1,108 @@
+### ==========================================
+### CONFIGURACIÓN GLOBAL
+### ==========================================
+@baseUrl = http://localhost:5000/api
+
+
+### ==========================================
+### 1. MÓDULO DE USUARIOS (USERS)
+### ==========================================
+
+### Obtener todos los usuarios
+GET {{baseUrl}}/users
+
+### Crear un nuevo usuario
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "nombre": "Ana Pérez",
+  "email": "ana.perez@example.com",
+  "password": "PasswordSeguro123",
+  "rol": "docente"
+}
+
+### Obtener un usuario por ID (Reemplaza el ID de ejemplo)
+GET {{baseUrl}}/users/ID_DEL_USUARIO_AQUI
+
+### Actualizar parcialmente un usuario (PATCH)
+PATCH {{baseUrl}}/users/ID_DEL_USUARIO_AQUI
+Content-Type: application/json
+
+{
+  "rol": "administrador"
+}
+
+### Eliminación lógica de un usuario (Inactivar)
+DELETE {{baseUrl}}/users/ID_DEL_USUARIO_AQUI
+
+
+### ==========================================
+### 2. MÓDULO DE AMBIENTES (ENVIRONMENTS)
+### ==========================================
+
+### Obtener todos los ambientes
+GET {{baseUrl}}/ambientes
+
+### Crear un nuevo ambiente
+POST {{baseUrl}}/ambientes
+Content-Type: application/json
+
+{
+  "nombre": "Laboratorio 101",
+  "ubicacion": "Bloque A, Piso 2",
+  "capacidad": 30
+}
+
+### Actualizar un ambiente
+PATCH {{baseUrl}}/ambientes/ID_DEL_AMBIENTE_AQUI
+Content-Type: application/json
+
+{
+  "capacidad": 35
+}
+
+
+### ==========================================
+### 3. MÓDULO DE EQUIPAMIENTOS (EQUIPMENT)
+### ==========================================
+
+### Obtener todos los equipos
+GET {{baseUrl}}/equipamientos
+
+### Obtener equipos filtrados por ambiente
+GET {{baseUrl}}/equipamientos?ambienteId=ID_DEL_AMBIENTE_AQUI
+
+### Crear un nuevo equipo
+POST {{baseUrl}}/equipamientos
+Content-Type: application/json
+
+{
+  "nombre": "PC Escritorio HP",
+  "serial": "SN-987654321",
+  "ambienteId": "ID_DEL_AMBIENTE_AQUI"
+}
+
+### Actualizar un equipo
+PATCH {{baseUrl}}/equipamientos/ID_DEL_EQUIPO_AQUI
+Content-Type: application/json
+
+{
+  "estado": "en_uso"
+}
+
+
+### ==========================================
+### 4. MÓDULO DE PRÉSTAMOS (LOANS)
+### ==========================================
+
+### Crear un préstamo
+POST {{baseUrl}}/loans
+Content-Type: application/json
+
+{
+  "aula": "Laboratorio 101",
+  "numeroPC": 12,
+  "nombreGuardaEntrega": "Carlos Vigilante",
+  "instructorRecibe": "Ana Pérez"
+}
