@@ -1,0 +1,126 @@
+
+-- ==========================================
+-- BASE DE DATOS: controllabs
+-- ==========================================
+
+-- Crear la base de datos (ejecutar por separado)
+CREATE DATABASE controllabs;
+
+-- ==========================================
+-- TABLA: users
+-- ==========================================
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(150) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    rol VARCHAR(20) NOT NULL
+        CHECK (rol IN ('ADMIN', 'GUARDA', 'INSTRUCTOR')),
+    estado BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================
+-- TABLA: rooms
+-- ==========================================
+
+CREATE TABLE rooms (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    capacidad_pcs INTEGER NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'OPERATIVO'
+        CHECK (estado IN ('OPERATIVO', 'MANTENIMIENTO', 'INACTIVO')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================
+-- TABLA: equipment
+-- ==========================================
+
+CREATE TABLE equipment (
+    id SERIAL PRIMARY KEY,
+    placa_sena VARCHAR(50) UNIQUE,
+    codigo_activo VARCHAR(50) UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    tipo VARCHAR(30) NOT NULL
+        CHECK (tipo IN (
+            'COMPUTADOR',
+            'MOUSE',
+            'TECLADO',
+            'CARGADOR',
+            'TELEVISOR',
+            'CONTROL_TV'
+        )),
+    estado VARCHAR(30) NOT NULL DEFAULT 'DISPONIBLE'
+        CHECK (estado IN (
+            'DISPONIBLE',
+            'EN_USO',
+            'EN_MANTENIMIENTO',
+            'DADO_DE_BAJA'
+        )),
+    room_id INTEGER REFERENCES rooms(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================
+-- TABLA: loans
+-- ==========================================
+
+CREATE TABLE loans (
+    id SERIAL PRIMARY KEY,
+    room_id INTEGER NOT NULL REFERENCES rooms(id),
+    instructor_id INTEGER NOT NULL REFERENCES users(id),
+    guarda_id INTEGER REFERENCES users(id),
+    numero_pc INTEGER,
+    estado VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE_APROBACION'
+        CHECK (estado IN (
+            'PENDIENTE_APROBACION',
+            'APROBADO_Y_FIRMADO',
+            'RECHAZADO',
+            'FINALIZADO'
+        )),
+    fecha_prestamo TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_devolucion TIMESTAMP
+);
+
+-- ==========================================
+-- TABLA: loan_equipment
+-- Relación entre préstamos y equipos
+-- ==========================================
+
+CREATE TABLE loan_equipment (
+    id SERIAL PRIMARY KEY,
+    loan_id INTEGER NOT NULL REFERENCES loans(id) ON DELETE CASCADE,
+    equipment_id INTEGER NOT NULL REFERENCES equipment(id),
+    UNIQUE (loan_id, equipment_id)
+);
+
+-- ==========================================
+-- TABLA: incidents
+-- ==========================================
+
+CREATE TABLE incidents (
+    id SERIAL PRIMARY KEY,
+    equipment_id INTEGER REFERENCES equipment(id),
+    room_id INTEGER REFERENCES rooms(id),
+    user_id INTEGER REFERENCES users(id),
+    descripcion TEXT NOT NULL,
+    estado VARCHAR(30) DEFAULT 'PENDIENTE'
+        CHECK (estado IN ('PENDIENTE', 'EN_REVISION', 'RESUELTA')),
+    fecha_reporte TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================
+-- ÍNDICES
+-- ==========================================
+
+CREATE INDEX idx_equipment_room ON equipment(room_id);
+CREATE INDEX idx_loans_room ON loans(room_id);
+CREATE INDEX idx_loans_instructor ON loans(instructor_id);
+CREATE INDEX idx_loan_equipment_loan ON loan_equipment(loan_id);
+CREATE INDEX idx_incidents_equipment ON incidents(equipment_id);
+
+-- ==========================================
+-- FIN DEL SCRIPT
+-- ==========================================
